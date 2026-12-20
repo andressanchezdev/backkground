@@ -1,0 +1,292 @@
+:root {
+    --base-size: 170px;           /* Tamaño base de las tarjetas */
+    --animation-duration: 0.4s;    /* Duración de las animaciones */
+    --layer-separation: 20px;    /* Separación entre capas (30px + 15%) */
+    --spiral-angle: 30deg;         /* Ángulo de espiral */
+    --bg-color: rgb(86, 81, 81);
+    --separation-multiplier: 1;    /* Multiplicador de separación */
+
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+    color: var(--text-color);
+    padding: 2rem;
+    overflow: hidden;
+}
+
+.card-container {
+    position: relative;
+    perspective: 2000px;
+    width: calc(var(--base-size) + 100px);
+    height: calc(var(--base-size) + 100px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+}
+
+/* Pila de tarjetas con transformación 3D */
+.card-stack {
+    position: relative;
+    clip-path: none;
+    width: var(--base-size);
+    height: var(--base-size);
+    transform-style: preserve-3d;
+    transition: transform var(--animation-duration) cubic-bezier(0.25, 0.1, 0.25, 1);
+    will-change: transform;
+    cursor: grab;
+}
+
+.card-stack:active {
+    cursor: grabbing;
+    --layer-separation: 40.25px;  /* Separación activa (35px + 15%) */
+    transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+/* No hay efecto hover sobre las cards */
+
+.card {
+    position: absolute;
+    border-radius: 50%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    backface-visibility: visible;
+    filter: none;
+    transition: filter 0.05s ease-out;
+    transform-style: preserve-3d;
+    transform: translate(-50%, -50%);
+    will-change: transform, box-shadow, filter;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    justify-content: center;
+    align-items: center;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    perspective: 1000px;
+}
+
+/* Top Layer 1 */
+.card.top10 { 
+    width: calc(var(--base-size) * 0.5); 
+    height: calc(var(--base-size) * 0.5); 
+    z-index: 20; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 10)) rotate(calc(var(--spiral-angle) * 10));
+}
+
+/* Top Layer 2 */
+.card.top8 { 
+    width: calc(var(--base-size) * 0.55); 
+    height: calc(var(--base-size) * 0.55); 
+    z-index: 19; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 9)) rotate(calc(var(--spiral-angle) * 9));
+}
+
+/* Top Layer 3 */
+.card.top9 { 
+    width: calc(var(--base-size) * 0.6); 
+    height: calc(var(--base-size) * 0.6); 
+    z-index: 18; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 8)) rotate(calc(var(--spiral-angle) * 8));
+}
+
+/* Top Layer 4 */
+.card.top7 { 
+    width: calc(var(--base-size) * 0.65); 
+    height: calc(var(--base-size) * 0.65); 
+    z-index: 17; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 7)) rotate(calc(var(--spiral-angle) * 7));
+}
+
+/* Top Layer 5 */
+.card.top6 { 
+    width: calc(var(--base-size) * 0.7); 
+    height: calc(var(--base-size) * 0.7); 
+    z-index: 16; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 6)) rotate(calc(var(--spiral-angle) * 6));
+}
+
+/* Top Layer 6 */
+.card.top5 { 
+    width: calc(var(--base-size) * 0.75); 
+    height: calc(var(--base-size) * 0.75); 
+    z-index: 15; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 5)) rotate(calc(var(--spiral-angle) * 5));
+}
+
+/* Top Layer 7 */
+.card.top4 { 
+    width: calc(var(--base-size) * 0.8); 
+    height: calc(var(--base-size) * 0.8); 
+    z-index: 14; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 4)) rotate(calc(var(--spiral-angle) * 4));
+}
+
+/* Top Layer 8 */
+.card.top3 { 
+    width: calc(var(--base-size) * 0.85); 
+    height: calc(var(--base-size) * 0.85); 
+    z-index: 13; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 3)) rotate(calc(var(--spiral-angle) * 3));
+}
+
+/* Top Layer 9 */
+.card.top2 { 
+    width: calc(var(--base-size) * 0.9); 
+    height: calc(var(--base-size) * 0.9); 
+    z-index: 12; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * 2)) rotate(calc(var(--spiral-angle) * 2));
+}
+
+/* Top Layer 10 (más cercana al centro) */
+.card.top1 { 
+    width: calc(var(--base-size) * 0.95); 
+    height: calc(var(--base-size) * 0.95); 
+    z-index: 11; 
+    transform: translate(-50%, -50%) translateZ(var(--layer-separation)) rotate(var(--spiral-angle));
+}
+
+/* Capa central (Base Layer) */
+.card.base { 
+    width: var(--base-size); 
+    height: var(--base-size); 
+    z-index: 10; 
+    transform: translate(-50%, -50%) translateZ(0) rotate(0deg);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Capas inferiores (Bottom Layers) */
+/* Bottom Layer 1 (más cercana al centro) */
+.card.bottom10 { 
+    width: calc(var(--base-size) * 0.95); 
+    height: calc(var(--base-size) * 0.95); 
+    z-index: 9; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -1)) rotate(calc(var(--spiral-angle) * -1));
+}
+
+/* Bottom Layer 2 */
+.card.bottom8 { 
+    width: calc(var(--base-size) * 0.9); 
+    height: calc(var(--base-size) * 0.9); 
+    z-index: 8; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -2)) rotate(calc(var(--spiral-angle) * -2));
+}
+
+/* Bottom Layer 3 */
+.card.bottom9 { 
+    width: calc(var(--base-size) * 0.85); 
+    height: calc(var(--base-size) * 0.85); 
+
+    z-index: 7; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -3)) rotate(calc(var(--spiral-angle) * -3));
+}
+
+/* Bottom Layer 4 */
+.card.bottom7 { 
+    width: calc(var(--base-size) * 0.8); 
+    height: calc(var(--base-size) * 0.8); 
+    z-index: 6; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -4)) rotate(calc(var(--spiral-angle) * -4));
+}
+
+/* Bottom Layer 5 */
+.card.bottom6 { 
+    width: calc(var(--base-size) * 0.75); 
+    height: calc(var(--base-size) * 0.75); 
+    z-index: 5; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -5)) rotate(calc(var(--spiral-angle) * -5));
+}
+
+/* Bottom Layer 6 */
+.card.bottom5 { 
+    width: calc(var(--base-size) * 0.7); 
+    height: calc(var(--base-size) * 0.7); 
+    z-index: 4; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -6)) rotate(calc(var(--spiral-angle) * -6));
+}
+
+/* Bottom Layer 7 */
+.card.bottom4 { 
+    width: calc(var(--base-size) * 0.65); 
+    height: calc(var(--base-size) * 0.65); 
+    z-index: 3; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -7)) rotate(calc(var(--spiral-angle) * -7));
+}
+
+/* Bottom Layer 8 */
+.card.bottom3 { 
+    width: calc(var(--base-size) * 0.6); 
+    height: calc(var(--base-size) * 0.6); 
+    z-index: 2; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -8)) rotate(calc(var(--spiral-angle) * -8));
+}
+
+/* Bottom Layer 9 */
+.card.bottom2 { 
+    width: calc(var(--base-size) * 0.55); 
+    height: calc(var(--base-size) * 0.55); 
+    z-index: 1; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -9)) rotate(calc(var(--spiral-angle) * -9));
+}
+
+/* Bottom Layer 10 (más alejada, más pequeña) */
+.card.bottom1 { 
+    width: calc(var(--base-size) * 0.5); 
+    height: calc(var(--base-size) * 0.5); 
+    z-index: 0; 
+    transform: translate(-50%, -50%) translateZ(calc(var(--layer-separation) * -10)) rotate(calc(var(--spiral-angle) * -10));
+}
+
+/* === EFECTOS REACTIVOS DE AUDIO === */
+:root {
+    --audio-intensity: 0;
+    --audio-bass: 0;
+    --audio-mid: 0; 
+    --audio-high: 0;
+    --audio-glow-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Efectos de brillo reactivo al audio */
+.card-stack.audio-reactive {
+    filter: 
+        drop-shadow(0 0 calc(10px * var(--audio-intensity)) var(--audio-glow-color))
+        brightness(calc(1 + var(--audio-intensity) * 0.2))
+        saturate(calc(1 + var(--audio-intensity) * 0.3));
+}
+
+/* Efectos adicionales en las cartas individuales */
+.card.audio-reactive {
+    transition: all 0.1s ease-out;
+    box-shadow: 
+        0 0 calc(5px * var(--audio-bass)) rgba(255, 0, 100, 0.3),
+        0 0 calc(3px * var(--audio-mid)) rgba(0, 255, 150, 0.3),
+        0 0 calc(2px * var(--audio-high)) rgba(100, 150, 255, 0.3);
+}
+
+/* Variaciones de escala basadas en frecuencias */
+.card.top.audio-reactive {
+    transform: 
+        translate(-50%, -50%) 
+        translateZ(calc(var(--layer-separation) * 11))
+        scale(calc(1 + var(--audio-high) * 0.05));
+}
+
+/* Efectos de pulsación en el contenedor */
+.card-container.audio-pulse {
+    animation: audioPulse 0.1s ease-out;
+}
+
+@keyframes audioPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
