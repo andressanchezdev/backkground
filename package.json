@@ -1,19 +1,25 @@
 {
   "name": "wallpapar",
-  "version": "1.0.0",
-  "description": "Dynamic wallpaper application for Windows and macOS",
+  "version": "1.0.1",
+  "description": "Fondo de pantalla animado para Windows",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder",
-    "dist": "electron-builder --publish=never"
+    "dist": "electron-builder --publish=never",
+    "test": "node --test"
   },
-  "keywords": ["wallpaper", "dynamic", "electron", "desktop"],
-  "author": "",
+  "keywords": [
+    "wallpaper",
+    "dynamic",
+    "electron",
+    "desktop"
+  ],
+  "author": "WALLPAPAR",
   "license": "ISC",
   "devDependencies": {
-    "electron": "^25.0.0",
-    "electron-builder": "^24.0.0"
+    "electron": "^40.7.0",
+    "electron-builder": "^26.8.1"
   },
   "build": {
     "appId": "com.wallpapar.app",
@@ -22,21 +28,30 @@
       "output": "dist"
     },
     "files": [
-      "**/*",
-      "!dist/**/*",
-      "!build/**/*",
-      "!*.md",
-      "!PLAN_DESARROLLO_APP_PC.md"
+      "main.js",
+      "preload.js",
+      "index.html",
+      "wallpaper.html",
+      "css/**",
+      "js/**",
+      "assets/**",
+      "desktop/**"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "assets/icon.png"
     },
     "mac": {
       "target": "dmg"
+    },
+    "asarUnpack": [
+      "desktop/**"
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "WALLPAPAR-Instalador-${version}.${ext}"
     }
-  },
-  "devDependencies": {
-    "electron": "^40.7.0",
-    "electron-builder": "^26.8.1"
   }
 }

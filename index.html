@@ -2,81 +2,67 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WALLPAPAR v1.0</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap">
-    <link rel="stylesheet" href="css/cards.css">
-    <link rel="stylesheet" href="css/index.css">
-    <link rel="stylesheet" href="css/notifications.css">
-    <!-- Font Awesome para iconos de notificaciones -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WALLPAPAR · Panel de control</title>
+    <link rel="stylesheet" href="css/control.css">
 </head>
 <body>
-    <div class="app-container">
-        <!-- Hidden controls for menu integration -->
-        <div style="display: none;">
-            <select id="themeSelector"></select>
-            <button id="applyTheme" class="btn-primary">Aplicar</button>
-            <button id="resetApp" class="btn-secondary">Restablecer</button>
-            <button id="audioReactive" class="btn-secondary">🎵 Audio</button>
-        </div>
- <!--  //comentario         Main Content (65% height) -->
-        <!-- Main Content (65% height) -->
-        <main class="app-main"> 
-            <div class="contenedor">
-                <div class="card-container">
-                    <div class="card-stack">
-                        <!-- Top Layers (10) -->
-                        <div class="card top1"></div> 
-                        <div class="card top2"></div> 
-                        <div class="card top3"></div> 
-                        <div class="card top4"></div> 
-                        <div class="card top5"></div> 
-                        <div class="card top6"></div> 
-                        <div class="card top7"></div> 
-                        <div class="card top8"></div> 
-                        <div class="card top9"></div> 
-                        <div class="card top10"></div> 
-                        
-                        <!-- Capa base -->
-                        <div class="card base"></div>   <!--base-size-->
-                        
-                        <!-- Capas inferiores (10)-->
-                        <div class="card bottom10"></div> 
-                        <div class="card bottom9"></div> 
-                        <div class="card bottom8"></div> 
-                        <div class="card bottom7"></div> 
-                        <div class="card bottom6"></div> 
-                        <div class="card bottom5"></div> 
-                        <div class="card bottom4"></div> 
-                        <div class="card bottom3"></div> 
-                        <div class="card bottom2"></div>
-                        <div class="card bottom1"></div> 
-                    </div>
-                </div>
-                <!-- Las cards se insertarán aquí dinámicamente -->
-            </div>
-        </main>
+    <header>
+        <h1>WALLPAPAR</h1>
+        <span id="status" role="status"></span>
+        <button id="apply" type="button" class="primary">Aplicar como fondo de pantalla</button>
+    </header>
 
-        <!-- Theme Info (15% height) -->
-        <section class="theme-info">
-            <h2>Detalles del Tema</h2>
-            <div class="theme-details">
-                <p class="theme-name"></p>
-                <p class="theme-description"></p>
+    <main>
+        <section id="stage">
+            <iframe src="wallpaper.html" title="Vista previa del fondo"></iframe>
+            <div class="caption">
+                <div><strong id="themeName"></strong><span id="themeDescription"></span></div>
+                <button id="animate" type="button">Animar al azar</button>
             </div>
-            <div id="notification-container" class="notifications"></div>
         </section>
 
-        <!-- Footer (10% height) -->
-        <footer class="app-footer">
-            <p>© 2025 WALLPAPAR MT - Versión 1.0 - Derechos reservados</p>
-        </footer>
-    </div>
+        <aside>
+            <nav role="tablist">
+                <button type="button" role="tab" data-tab="themes" aria-selected="true">Temas</button>
+                <button type="button" role="tab" data-tab="style">Estilo</button>
+                <button type="button" role="tab" data-tab="moves">Animaciones</button>
+                <button type="button" role="tab" data-tab="shape">Ajustes</button>
+                <button type="button" role="tab" data-tab="music">Música</button>
+            </nav>
 
-    <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script  src="js/cards/360.js"></script>
-    <script type="module" src="js/main.js"></script>
+            <section data-panel="themes">
+                <div id="themes"></div>
+            </section>
+
+            <section data-panel="style" hidden>
+                <label class="select">Figura <select data-style="figure"></select></label>
+                <label class="select">Tarjetas <select data-style="card"></select></label>
+                <label class="select">Fondo <select data-style="finish"></select></label>
+                <div data-sliders="style"></div>
+            </section>
+
+            <section data-panel="moves" hidden>
+                <p class="hint">Las marcadas salen solas, al azar.</p>
+                <ul id="animations"></ul>
+                <div data-sliders="moves"></div>
+            </section>
+
+            <section data-panel="shape" hidden>
+                <div data-sliders="shape"></div>
+                <button id="reset" type="button">Restablecer todo</button>
+            </section>
+
+            <section data-panel="music" hidden>
+                <button id="audio" type="button" aria-pressed="false">Reaccionar a la música</button>
+                <p id="audioNote" class="hint"></p>
+                <label class="check"><input id="beat" type="checkbox"> Animar con los golpes de la música</label>
+                <div data-sliders="music"></div>
+            </section>
+        </aside>
+    </main>
+    <div id="notifications" role="status"></div>
+    <script type="module" src="js/control.js"></script>
 </body>
 </html>

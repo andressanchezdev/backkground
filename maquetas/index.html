@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WALLPAPAR · Maquetas</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0d14;color:#eef;font:14px/1.4 "Segoe UI",system-ui,sans-serif;padding:0 20px 90px}
+header{position:sticky;top:0;z-index:5;background:#0b0d14;padding:14px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:16px;margin-right:auto}h2{font-size:15px;margin:22px 0 10px}
+header label{display:flex;gap:6px;align-items:center;font-size:13px}
+select,button{font:inherit;color:inherit;background:#141824;border:1px solid #2a3044;border-radius:8px;padding:5px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{border:2px solid #222840;border-radius:14px;overflow:hidden;cursor:pointer;background:#141824;text-align:left;padding:0}
+.card.on{border-color:#a855f7}
+.view{position:relative;height:190px;overflow:hidden;perspective:700px;background:#04162b}
+.card span{display:flex;justify-content:space-between;padding:8px 10px}
+.stack{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.d{position:absolute;width:88px;height:88px;left:-44px;top:-44px;border-radius:50%}
+.grain::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--g);background-image:var(--noise);mix-blend-mode:overlay}
+.d.grain::after{border-radius:inherit}
+#picked{position:fixed;left:0;right:0;bottom:0;background:#141824;border-top:1px solid #2a3044;padding:12px 20px}
+</style>
+</head>
+<body>
+<header>
+<h1>Maquetas · clic para marcar las que te gustan</h1>
+<label>Colores <select id="pal"></select></label>
+<label>Granulado <input id="grain" type="range" min="0" max="1" step="0.05" value="1"></label>
+<label><input id="allgrain" type="checkbox"> Granulado en todo</label>
+<label><input id="spin" type="checkbox" checked> Girar</label>
+</header>
+<main id="main"></main>
+<div id="picked">Aún no has marcado ninguna.</div>
+<script>
+const noise = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="3.4" intercept="-1.2"/><feFuncG type="linear" slope="3.4" intercept="-1.2"/><feFuncB type="linear" slope="3.4" intercept="-1.2"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')}")`;
+document.documentElement.style.setProperty('--noise', noise);
+const PALETTES = {
+  'Océano': ['#0b0638', '#4a5be0', '#9ff0f5', '#1598f5', '#05f0b0'],
+  'Atardecer': ['#2b0a3d', '#b5296b', '#ff6b4a', '#ffb02e', '#ffe9a8'],
+  'Neón': ['#14002b', '#7a00ff', '#ff00c8', '#00e5ff', '#d7ff00'],
+  'Tierra': ['#2a1a10', '#7a4a2b', '#c08552', '#dab785', '#f3e9d2'],
+  'Monocromo': ['#0a0a0a', '#333', '#777', '#bbb', '#fff'],
+};
+const hex = h => { h = h.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
+const mix = (p, t) => { const x = Math.min(.9999, Math.max(0, t)) * (p.length - 1), i = x | 0, f = x - i, a = hex(p[i]), b = hex(p[i + 1]); return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f))})`; };
+const star = 'polygon(50% 0,61% 34%,98% 35%,68% 57%,79% 92%,50% 71%,21% 92%,32% 57%,2% 35%,39% 34%)';
+const fill = (c, c2) => `linear-gradient(135deg,${c},${c2})`;
+// Cada maqueta: nombre y como pinta un disco (e = elemento, c = color, t = posicion 0..1, i = indice)
+const SHAPE = css => (e, c, t, i, c2) => { e.style.background = fill(c, c2); Object.assign(e.style, css); };
+const GROUPS = {
+ 'Formas': [
+  ['Círculo (actual)', SHAPE({})],
+  ['Cuadrado suave', SHAPE({ borderRadius: '24%' })],
+  ['Hexágono', SHAPE({ borderRadius: 0, clipPath: 'polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)' })],
+  ['Triángulo', SHAPE({ borderRadius: 0, clipPath: 'polygon(50% 2%,100% 90%,0 90%)' })],
+  ['Estrella', SHAPE({ borderRadius: 0, clipPath: star })],
+  ['Gota orgánica', SHAPE({ borderRadius: '62% 38% 46% 54% / 55% 48% 52% 45%' })],
+  ['Pétalo', SHAPE({ borderRadius: '0 100% 0 100%' })],
+  ['Anillo', (e, c) => { e.style.border = `12px solid ${c}`; }],
+  ['Cruz', SHAPE({ borderRadius: 0, clipPath: 'polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)' })],
+ ],
+ 'Texturas': [
+  ['Granulado fino', (e, c, t, i, c2) => { e.style.background = fill(c, c2); e.classList.add('grain'); }],
+  ['Arena (grano grueso)', (e, c) => { e.style.background = c; e.classList.add('grain'); e.style.backgroundImage = 'radial-gradient(rgba(0,0,0,.45) 1px,transparent 1.6px),radial-gradient(rgba(255,255,255,.4) 1px,transparent 1.6px)'; e.style.backgroundSize = '5px 5px,7px 7px'; }],
+  ['Vidrio esmerilado', (e, c) => { e.style.background = c.replace('rgb', 'rgba').replace(')', ',.32)'); e.style.border = '1px solid rgba(255,255,255,.55)'; e.style.boxShadow = 'inset 0 0 22px rgba(255,255,255,.35)'; e.classList.add('grain'); }],
+  ['Metal cepillado', (e, c) => { e.style.background = `repeating-conic-gradient(rgba(255,255,255,.18) 0 2deg,transparent 2deg 7deg),conic-gradient(${c},#fff,${c},#222,${c},#fff,${c})`; }],
+  ['Holográfico', (e, c, t) => { e.style.background = `conic-gradient(from ${t * 360}deg,#ff8ad8,#ffe38a,#8affc1,#8ad4ff,#c18aff,#ff8ad8)`; e.classList.add('grain'); }],
+  ['Neón (solo borde)', (e, c) => { e.style.border = `2px solid ${c}`; e.style.boxShadow = `0 0 10px ${c},inset 0 0 10px ${c}`; }],
+  ['Líneas', (e, c, t, i, c2) => { e.style.background = `repeating-linear-gradient(45deg,${c} 0 5px,${c2} 5px 8px)`; }],
+  ['Puntos (trama)', (e, c) => { e.style.background = `radial-gradient(rgba(0,0,0,.5) 2px,transparent 2.6px) 0 0/10px 10px,${c}`; }],
+  ['Perla 3D', (e, c) => { e.style.background = `radial-gradient(circle at 32% 28%,#fff,${c} 38%,#000 105%)`; }],
+ ],
+ 'Colores': [
+  ['Degradado continuo', (e, c, t, i, c2) => { e.style.background = fill(c, c2); }],
+  ['Espejo desde el centro', (e, c, t, i, c2, p) => { e.style.background = mix(p, 1 - Math.abs(t - .5) * 2); }],
+  ['Alternado', (e, c, t, i, c2, p) => { e.style.background = i % 2 ? p[1] : p[3]; }],
+  ['Transparencia en capas', (e, c) => { e.style.background = c; e.style.opacity = .42; }],
+ ],
+ 'Composiciones': [
+  ['Pila (actual)', SHAPE({}), { at: k => `translateZ(${k * 13}px)` }],
+  ['Espiral', SHAPE({ borderRadius: '24%' }), { at: k => `translateZ(${k * 12}px) rotateZ(${k * 15}deg)` }],
+  ['Túnel', (e, c) => { e.style.border = `4px solid ${c}`; }, { at: k => `translateZ(${k * 30}px) scale(${1 + k * .09})`, still: true }],
+  ['Abanico', SHAPE({ borderRadius: '18%' }), { at: k => `rotateZ(${k * 14}deg) translateY(-34px) scale(.7) translateZ(${k}px)`, still: true }],
+  ['Esfera de aros', (e, c) => { e.style.border = `2px solid ${c}`; }, { at: k => `rotateY(${(k + 6) * 14}deg)` }],
+  ['Onda', SHAPE({}), { at: k => `translate3d(${k * 16}px,${Math.sin(k * .8) * 30}px,0) scale(.55)`, still: true }],
+  ['Órbita', SHAPE({}), { at: k => `rotateZ(${(k + 6) * 27.7}deg) translateX(66px) scale(.3)`, still: true }],
+ ],
+ 'Fondos': [
+  ['Liso (actual)', SHAPE({}), { bg: () => '#04162b' }],
+  ['Fondo granulado', SHAPE({}), { bg: p => `linear-gradient(160deg,${p[0]},${p[1]})`, grain: true }],
+  ['Aurora', SHAPE({}), { bg: p => `radial-gradient(at 15% 20%,${p[2]}88,transparent 55%),radial-gradient(at 85% 80%,${p[4] || p[3]}77,transparent 55%),${p[0]}`, grain: true }],
+  ['Cuadrícula en perspectiva', SHAPE({}), { bg: p => `linear-gradient(transparent 45%,${p[0]}),repeating-linear-gradient(90deg,transparent 0 23px,${p[1]}66 23px 24px),repeating-linear-gradient(0deg,transparent 0 23px,${p[1]}66 23px 24px),#05050c` }],
+  ['Cielo estrellado', SHAPE({}), { bg: () => 'radial-gradient(#fff 1px,transparent 1.5px) 0 0/43px 43px,radial-gradient(#fff9 1px,transparent 1.5px) 17px 21px/61px 61px,#03040c' }],
+  ['Halo de luz', SHAPE({}), { bg: p => `radial-gradient(circle,${p[1]}aa,#02030a 68%)` }],
+ ],
+};
+const main = document.getElementById('main'), pal = document.getElementById('pal');
+Object.keys(PALETTES).forEach(n => pal.add(new Option(n)));
+const picked = new Set(); let stacks = [], n = 0;
+function build() {
+  const p = PALETTES[pal.value], all = document.getElementById('allgrain').checked;
+  main.textContent = ''; stacks = []; n = 0;
+  for (const [group, list] of Object.entries(GROUPS)) {
+    const h = document.createElement('h2'); h.textContent = group; main.append(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; main.append(grid);
+    for (const [name, paint, o = {}] of list) {
+      const id = `${++n}. ${name}`;
+      const card = document.createElement('button'); card.className = 'card' + (picked.has(id) ? ' on' : '');
+      card.innerHTML = `<div class="view"><div class="stack"></div></div><span><b>${id}</b><i>${picked.has(id) ? '✓' : ''}</i></span>`;
+      const view = card.firstChild, stack = view.firstChild;
+      view.style.background = o.bg ? o.bg(p) : p[0] === '#0b0638' ? '#04162b' : '#0d0d14';
+      if (o.grain) view.classList.add('grain');
+      for (let k = -6; k <= 6; k++) {
+        const e = document.createElement('div'); e.className = 'd'; const t = (k + 6) / 12;
+        paint(e, mix(p, t), t, k + 6, mix(p, t + .14), p);
+        if (all) e.classList.add('grain');
+        e.style.transform = (o.at || (k => `translateZ(${k * 13}px)`))(k);
+        stack.append(e);
+      }
+      stacks.push({ stack, still: o.still });
+      card.onclick = () => {
+        picked.has(id) ? picked.delete(id) : picked.add(id);
+        card.classList.toggle('on'); card.querySelector('i').textContent = picked.has(id) ? '✓' : '';
+        document.getElementById('picked').textContent = picked.size ? 'Me gustan: ' + [...picked].join(' · ') : 'Aún no has marcado ninguna.';
+      };
+      grid.append(card);
+    }
+  }
+  turn();
+}
+let angle = 38;
+function turn() {
+  for (const s of stacks) s.stack.style.transform = s.still ? `rotateX(8deg) rotateY(${Math.sin(angle / 40) * 14}deg)` : `rotateX(-22deg) rotateY(${angle}deg)`;
+}
+const setGrain = () => document.documentElement.style.setProperty('--g', document.getElementById('grain').value);
+document.getElementById('grain').oninput = setGrain;
+pal.onchange = document.getElementById('allgrain').onchange = build;
+setGrain(); build();
+(function loop() { if (document.getElementById('spin').checked) { angle += .35; turn(); } requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>

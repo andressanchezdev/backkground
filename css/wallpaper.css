@@ -1,0 +1,13 @@
+:root { --bg-color: #1a1a1a; --accent-color: #8a2be2; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-color); }
+#container { position: relative; width: 100%; height: 100%; display: grid; place-items: center; isolation: isolate; perspective: 2000px; cursor: grab; touch-action: none; user-select: none; }
+#stack { position: relative; transform-style: preserve-3d; grid-area: 1 / 1; }
+#glow { grid-area: 1 / 1; width: 60vmin; height: 60vmin; border-radius: 50%; background: radial-gradient(circle, var(--accent-color), transparent 65%); opacity: 0; transform: translateZ(-600px); }
+.disc { position: absolute; top: 50%; left: 50%; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+.disc.square, .disc.neon { border-radius: 24%; }
+.disc.neon, .disc.neonDisc { border-width: 2px; border-style: solid; }
+#container::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: var(--grain, 0); mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#liquid { grid-area: 1 / 1; width: 100%; height: 100%; min-width: 0; min-height: 0; position: absolute; inset: 0; }
+#liquid[hidden], #stack[hidden] { display: none; }

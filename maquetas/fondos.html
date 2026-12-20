@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WALLPAPAR · Fondos metálicos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0d14;color:#eef;font:14px/1.4 "Segoe UI",system-ui,sans-serif;padding:0 20px 30px}
+header{position:sticky;top:0;z-index:9;background:#0b0d14;padding:12px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:16px;margin-right:auto}
+label{display:flex;gap:6px;align-items:center;font-size:13px}
+select{font:inherit;color:inherit;background:#141824;border:1px solid #2a3044;border-radius:8px;padding:4px 8px}
+.view{position:relative;overflow:hidden;perspective:900px;isolation:isolate}
+#big{aspect-ratio:16/9;width:100%;max-height:72vh;border-radius:14px}
+#icons{position:absolute;left:14px;top:12px;display:grid;gap:14px;font-size:11px;text-align:center;z-index:2;text-shadow:0 1px 3px #000}
+#icons i{display:block;width:30px;height:30px;margin:0 auto 3px;border-radius:7px;background:#d9dde8}
+#bar{position:absolute;left:0;right:0;bottom:0;height:7%;background:#1c1f26;z-index:2}
+#combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.card{border:2px solid #222840;border-radius:12px;overflow:hidden;background:#141824;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.card.on{border-color:#a855f7}.card .view{height:125px}.card b{display:block;padding:6px 10px}
+.view::before{content:"";position:absolute;inset:0;background:var(--metal);z-index:-2}
+.view::after{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--grain);background-image:var(--noise);mix-blend-mode:overlay}
+.stack{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.d{position:absolute;width:100px;height:100px;left:-50px;top:-50px;border-radius:24%}
+#big .stack{scale:2.1}.card .stack{scale:.62}
+</style>
+</head>
+<body>
+<header>
+<h1>Fondos metálicos por tema</h1>
+<label>Acabado <select id="finish"></select></label>
+<label>Figura <select id="layout"><option value="spiral">Espiral (24)</option><option value="fan">Abanico (26)</option><option value="ring">Abanico redondo</option></select></label>
+<label>Tarjetas <select id="skin"><option value="neon">Neón (15)</option><option value="solid">Cuadrado sólido (2)</option></select></label>
+<label>Brillo <input id="shine" type="range" min="10" max="90" value="45"></label>
+<label>Grano <input id="grain" type="range" min="0" max="1" step="0.05" value="0.35"></label>
+</header>
+<div class="view" id="big"><div id="icons"></div><div class="stack"></div><div id="bar"></div></div>
+<h2 style="font-size:14px;margin:14px 0 8px">Tus estilos combinados (clic para verlo grande)</h2>
+<div id="combos"></div>
+<h2 style="font-size:14px;margin:16px 0 0">Temas</h2>
+<div id="grid"></div>
+<script>
+const $ = id => document.getElementById(id);
+document.documentElement.style.setProperty('--noise', `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')}")`);
+// d = sombra, m = color medio, l = reflejo; todos salen de bg y accent del tema.
+const FINISH = {
+  'Pulido': (d, m, l) => `linear-gradient(115deg,${d} 0%,${m} 22%,${l} 31%,${m} 40%,${d} 56%,${m} 74%,${l} 82%,${d} 100%)`,
+  'Cepillado': (d, m, l) => `repeating-linear-gradient(92deg,#ffffff0b 0 1px,transparent 1px 3px,#0000001f 3px 4px,transparent 4px 7px),linear-gradient(105deg,${d},${m} 35%,${l} 50%,${m} 65%,${d})`,
+  'Satinado': (d, m, l) => `radial-gradient(120% 90% at 30% 15%,${l},transparent 60%),linear-gradient(160deg,${m},${d} 75%)`,
+  'Anodizado': (d, m, l) => `conic-gradient(from 210deg at 50% 120%,${d},${m},${l},${m},${d},${m},${d})`,
+  'Sólido plano (actual)': (d, m, l, bg) => bg,
+};
+Object.keys(FINISH).forEach(n => $('finish').add(new Option(n)));
+const label = n => (n[0].toUpperCase() + n.slice(1)).replace(/([a-z])([A-ZÁÉÍÓÚ])/g, '$1 $2');
+let themes, current = 'ocean';
+function metal(t) {
+  const s = +$('shine').value, mix = (a, p, b) => `color-mix(in oklab,${a} ${p}%,${b})`;
+  // Se mantiene oscuro para que la figura y los iconos siempre resalten.
+  return FINISH[$('finish').value](mix(t.bg, 55, '#000'), mix(t.accent, Math.round(s * .55), t.bg), mix(t.accent, s, mix(t.bg, 75, '#fff')), t.bg);
+}
+const COMBOS = [['spiral', 'neon', '24 Espiral + 15 Neón'], ['spiral', 'solid', '24 Espiral + 2 Cuadrado sólido'], ['fan', 'neon', '26 Abanico + 15 Neón'], ['fan', 'solid', '26 Abanico + 2 Cuadrado sólido'], ['ring', 'neon', 'Abanico redondo + 15 Neón'], ['ring', 'solid', 'Abanico redondo + 2 Cuadrado sólido']];
+function fillStack(stack, t, layout = $('layout').value, skin = $('skin').value) {
+  const all = Object.values(t.colors).flat(), neon = skin === 'neon', fan = layout === 'fan', ring = layout === 'ring';
+  const count = ring ? 20 : 13;
+  stack.dataset.layout = layout;
+  stack.textContent = '';
+  for (let n = 0; n < count; n++) {
+    // En el redondo los colores van y vuelven para que no haya corte al cerrar el circulo.
+    const i = ring ? (1 - Math.abs(n / count * 2 - 1)) * 12 : n, k = n - 6, e = document.createElement('div'); e.className = 'd';
+    const at = f => all[Math.round(f * (all.length - 1))];
+    let c = at(.08 + i / 12 * .5);
+    if (neon) { c = `color-mix(in oklab,${c} 45%,${t.accent})`; c = `color-mix(in oklab,${c},#fff ${i * 4}%)`; e.style.border = `2px solid ${c}`; e.style.boxShadow = `0 0 10px ${c},inset 0 0 10px ${c}`; }
+    else e.style.background = `linear-gradient(135deg,${c},${at(.2 + i / 12 * .5)})`;
+    e.style.transform = ring ? `rotateZ(${n * 360 / count}deg) translateY(-42px) scale(.68)` : fan ? `rotateZ(${k * 14}deg) translateY(-34px) scale(.75) translateZ(${k}px)` : `translateZ(${k * 13}px) rotateZ(${k * 15}deg)`;
+    stack.append(e);
+  }
+}
+function paint(view, name, layout, skin) {
+  view.style.setProperty('--metal', metal(themes[name]));
+  fillStack(view.querySelector('.stack'), themes[name], layout, skin);
+}
+function render() {
+  document.documentElement.style.setProperty('--grain', $('grain').value);
+  paint($('big'), current);
+  [...$('combos').children].forEach((card, i) => {
+    const [layout, skin] = COMBOS[i];
+    paint(card.firstChild, current, layout, skin);
+    card.classList.toggle('on', layout === $('layout').value && skin === $('skin').value);
+  });
+  for (const card of $('grid').children) { paint(card.firstChild, card.value); card.classList.toggle('on', card.value === current); }
+}
+fetch('../js/themes/themes.json').then(r => r.json()).then(data => {
+  themes = data;
+  if (!themes[current]) current = Object.keys(themes)[0];
+  $('icons').innerHTML = ['Este equipo', 'Papelera', 'Documentos'].map(n => `<div><i></i>${n}</div>`).join('');
+  for (const name of Object.keys(themes)) {
+    const card = document.createElement('button'); card.className = 'card'; card.value = name;
+    card.innerHTML = `<div class="view"><div class="stack"></div></div><b>${label(name)}</b>`;
+    card.onclick = () => { current = name; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
+    $('grid').append(card);
+  }
+  for (const [layout, skin, name] of COMBOS) {
+    const card = document.createElement('button'); card.className = 'card';
+    card.innerHTML = `<div class="view"><div class="stack"></div></div><b>${name}</b>`;
+    card.onclick = () => { $('layout').value = layout; $('skin').value = skin; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
+    $('combos').append(card);
+  }
+  render();
+});
+['finish', 'layout', 'skin', 'shine', 'grain'].forEach(id => $(id).oninput = render);
+let a = 0;
+(function loop() {
+  a += .006;
+  document.querySelectorAll('.stack').forEach(s => s.style.transform = s.dataset.layout !== 'spiral'
+    ? `rotateX(8deg) rotateY(${Math.sin(a) * 18}deg)`
+    : `rotateX(-20deg) rotateY(${38 + Math.sin(a) * 25}deg)`);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

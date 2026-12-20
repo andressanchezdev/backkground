@@ -550,7 +550,7 @@
           "bottom10": ["#03011a", "#02000e", "#010002"]
         }
       },
-      "amanezerDesértico": {
+      "amanecerDesértico": {
         "description": "Paleta inspirada en los amaneceres del desierto con tonos cálidos y terrosos",
         "bg": "#2e1a17",
         "accent": "#ffb627",
