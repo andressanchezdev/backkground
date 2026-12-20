@@ -91,8 +91,22 @@ function setWallpaper(on) {
   publish();
 }
 
+// Se pausa con la sesion bloqueada o cuando una ventana tapa ese monitor.
+let locked = false;
+let covered = null;
+
+const contains = (bounds, point) => point.x >= bounds.x && point.y >= bounds.y
+  && point.x < bounds.x + bounds.width && point.y < bounds.y + bounds.height;
+
+function updatePause() {
+  for (const w of wallpapers.all()) {
+    w.webContents.send('set-paused', locked || (covered !== null && contains(w.displayBounds, covered)));
+  }
+}
+
 function setPaused(paused) {
-  wallpapers.all().forEach((w) => w.webContents.send('set-paused', paused));
+  locked = paused;
+  updatePause();
 }
 
 // Detras de los iconos no llega el raton: solo se envia su posicion (no los clics).
@@ -117,10 +131,11 @@ function forwardClicks() {
     const point = screen.screenToDipPoint({ x, y });
     for (const window of wallpapers.all()) {
       const bounds = window.displayBounds;
-      const inside = point.x >= bounds.x && point.y >= bounds.y
-        && point.x < bounds.x + bounds.width && point.y < bounds.y + bounds.height;
-      if (inside || !down) window.webContents.send('mouse', { down, x: point.x - bounds.x, y: point.y - bounds.y });
+      if (contains(bounds, point) || !down) window.webContents.send('mouse', { down, x: point.x - bounds.x, y: point.y - bounds.y });
     }
+  }, (center) => {
+    covered = center && screen.screenToDipPoint(center);
+    updatePause();
   });
   app.on('will-quit', stop);
 }
@@ -196,6 +211,7 @@ ipcMain.on('audio-state', (event, { error }) => {
 ipcMain.on('wallpaper-ready', (event) => {
   const window = BrowserWindow.fromWebContents(event.sender);
   if (window && prefs.audio) applyAudio(window);
+  updatePause();
 });
 
 if (!app.requestSingleInstanceLock()) {

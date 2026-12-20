@@ -35,3 +35,13 @@ La vista previa del navegador usa música simulada.
 ## Pendiente
 
 Probar en Electron, pausa con apps a pantalla completa, firma del instalador, actualización de dependencias y macOS.
+
+## Estilos (pestaña Estilo)
+
+- **Figura:** gusano, espiral, abanico o abanico redondo.
+- **Tarjetas:** círculo, cuadrado suave, neón cuadrado, neón círculo o simbionte líquido. En el simbionte, *Forma del simbionte* mezcla la masa libre (0) con la figura (1).
+- **Fondo:** liso, metal pulido, cepillado, satinado o anodizado, con brillo y granulado.
+
+El fondo de un monitor se pausa cuando la ventana activa está maximizada o a pantalla completa en él, y con la sesión bloqueada.
+
+Si la ruta del proyecto es muy larga, `electron-builder` falla: compila desde una copia en una ruta corta.

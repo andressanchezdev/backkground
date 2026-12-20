@@ -1,6 +1,6 @@
 {
   "name": "wallpapar",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Fondo de pantalla animado para Windows",
   "main": "main.js",
   "scripts": {

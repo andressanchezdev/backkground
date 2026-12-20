@@ -132,7 +132,9 @@ export class Stage {
     #tick(now) {
         this.#frame = requestAnimationFrame((t) => this.#tick(t));
         const elapsed = now - this.#last;
-        if (elapsed < 1000 / this.settings.fps - 2) return; // limite de cuadros
+        // El liquido se calcula punto por punto: a 30 cuadros basta y cuesta la mitad.
+        const fps = this.settings.card === 'liquid' ? Math.min(30, this.settings.fps) : this.settings.fps;
+        if (elapsed < 1000 / fps - 2) return; // limite de cuadros
         this.#last = now;
         const dt = Math.min(elapsed / 1000, 0.1);
         const levels = this.audio.active ? this.audio.levels(this.settings.sensitivity) : SILENCE;
@@ -261,10 +263,6 @@ export class Stage {
             element.style.opacity = opacity;
         });
         if (liquid && this.#theme) {
-            // Una gota sigue al cursor y se funde con el cuerpo al acercarse.
-            if (this.#cursor && !this.#pointer && this.settings.cursor > 0) {
-                balls.push({ ...this.#cursor, r: size * 0.1 * this.settings.cursor, z: 1e4, color: this.#discs[layers].shine });
-            }
             this.#liquid.draw(balls, this.#theme, box.clientWidth, box.clientHeight, this.settings.shape);
         }
         // Un cuadro extra tras el audio o la animacion deja los discos en reposo.

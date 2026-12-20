@@ -1,5 +1,5 @@
 // Funde las gotas en un solo cuerpo, a baja resolucion, y lo amplia a la pantalla.
-const SCALE = 3;
+const SCALE = 4;
 
 export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) || 0);
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -42,6 +42,9 @@ export function createLiquid(canvas) {
                     for (const b of local) {
                         const dx = x - b.x;
                         const dy = y - b.y;
+                        // Descarte rapido: esta gota no llega a este punto.
+                        const far = b.r + neck + Math.min(d, neck);
+                        if (far > 0 && dx * dx + dy * dy > far * far) continue;
                         const length = Math.sqrt(dx * dx + dy * dy) || 1;
                         const own = length - b.r;
                         if (own < 0) {
